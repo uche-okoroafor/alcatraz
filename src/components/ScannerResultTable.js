@@ -20,8 +20,10 @@ const ScannerTable = ({ selectedSetup, setAllScanResults }) => {
     socket.on("scanner-result", (runningScannerObj) => {
       const scannerId = runningScannerObj._id;
       if (scannerId === selectedSetup._id) {
-        setScannerResult(runningScannerObj.all_scan_result);
-        setAllScanResults(runningScannerObj.all_scan_result);
+        const resultScan = runningScannerObj.recent_scan_result
+
+        setScannerResult(resultScan);
+        setAllScanResults(resultScan);
       }
     });
 
@@ -50,7 +52,7 @@ const ScannerTable = ({ selectedSetup, setAllScanResults }) => {
     if (selectedSetup) {
       fetchScanner();
     }
-  }, [selectedSetup,setAllScanResults]);
+  }, [selectedSetup, setAllScanResults]);
 
   const handleNextPage = () => {
     if (currentPage * pageSize < scannerResults.length) {
@@ -92,15 +94,15 @@ const ScannerTable = ({ selectedSetup, setAllScanResults }) => {
   };
 
   const sortedResults = [...scannerResults].sort((a, b) => {
-    if (orderBy === 'time') {
+    if (orderBy === 'createdAt' || orderBy === 'updatedAt') {
       return order === 'asc' ? new Date(a[orderBy]) - new Date(b[orderBy]) : new Date(b[orderBy]) - new Date(a[orderBy]);
     }
     return order === 'asc' ? a[orderBy] > b[orderBy] ? 1 : -1 : a[orderBy] < b[orderBy] ? 1 : -1;
   });
 
-  const totalPages =  Math.ceil(scannerResults.length / pageSize);
+  const totalPages = Math.ceil(scannerResults.length / pageSize);
 
-  const displayedResults =  sortedResults.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const displayedResults = sortedResults.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <>
@@ -159,31 +161,43 @@ const ScannerTable = ({ selectedSetup, setAllScanResults }) => {
                       Change Percentage
                     </TableSortLabel>
                   </TableCell>
-                  <TableCell sortDirection={orderBy === 'time' ? order : false}>
+                  <TableCell sortDirection={orderBy === 'createdAt' ? order : false}>
                     <TableSortLabel
-                      active={orderBy === 'time'}
-                      direction={orderBy === 'time' ? order : 'asc'}
-                      onClick={() => handleRequestSort('time')}
+                      active={orderBy === 'createdAt'}
+                      direction={orderBy === 'createdAt' ? order : 'asc'}
+                      onClick={() => handleRequestSort('createdAt')}
                     >
-                      Time
+                      Add Time
+                    </TableSortLabel>
+                  </TableCell>
+                  <TableCell sortDirection={orderBy === 'updatedAt' ? order : false}>
+                    <TableSortLabel
+                      active={orderBy === 'updatedAt'}
+                      direction={orderBy === 'updatedAt' ? order : 'asc'}
+                      onClick={() => handleRequestSort('updatedAt')}
+                    >
+                      Update Time
                     </TableSortLabel>
                   </TableCell>
                   <TableCell>Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody >
-                {displayedResults.map((signal, index) => (
-                  <TableRow key={signal.symbol}>
-                    <TableCell>{signal.symbol}</TableCell>
-                    <TableCell>{signal.name}</TableCell>
-                    <TableCell>{signal.change}</TableCell>
-                    <TableCell>{signal.price}</TableCell>
-                    <TableCell>{signal.changesPercentage}</TableCell>
+                {displayedResults.map((item, index) => (
+                  <TableRow key={item.symbol}>
+                    <TableCell>{item.symbol}</TableCell>
+                    <TableCell>{item.name}</TableCell>
+                    <TableCell>{item.change}</TableCell>
+                    <TableCell>{item.price}</TableCell>
+                    <TableCell>{item.changesPercentage}</TableCell>
                     <TableCell>
-                      {moment(signal.time).format('MMMM Do YYYY, h:mm:ss A')}
+                      {item.createdAt ? moment(item.createdAt).format('MMMM Do YYYY, h:mm:ss A') : ' N/A'}
                     </TableCell>
                     <TableCell>
-                      <Button onClick={() => handleDeleteClick(signal)}><Delete style={{ color: 'red' }} /></Button>
+                      {item.updatedAt ? moment(item.updatedAt).format('MMMM Do YYYY, h:mm:ss A') : ' N/A'}
+                    </TableCell>
+                    <TableCell>
+                      <Button onClick={() => handleDeleteClick(item)}><Delete style={{ color: 'red' }} /></Button>
                     </TableCell>
                   </TableRow>
                 ))}

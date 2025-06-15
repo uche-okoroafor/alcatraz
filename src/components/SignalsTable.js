@@ -107,6 +107,23 @@ const SignalsTable = ({ selectedSetup, setAllSignals }) => {
     }
   };
 
+  const handleMaxProfitPercentage = (signal) => {
+    // this is the possible profit before the position is closed
+    const profitBeforeExit = signal?.max_profit_before_exit;
+    
+    // Guard against undefined, null, or zero values
+    if (!profitBeforeExit) return 0;
+    
+    if (signal.signal.toLowerCase() === 'buy') {
+      const potentialProfit = signal.take_profit - signal.signal_price;
+      return (profitBeforeExit / potentialProfit) * 100; // Calculate profit % relative to entry price
+    } else if (signal.signal.toLowerCase() === 'sell') {
+      const potentialProfit = signal.signal_price - signal.take_profit;
+      return (profitBeforeExit / potentialProfit) * 100; // Calculate profit % relative to entry price
+    }
+    return 0;
+  }
+
   const totalPages = Math.ceil(totalSignals / limit);
 
   return (
@@ -126,7 +143,7 @@ const SignalsTable = ({ selectedSetup, setAllSignals }) => {
                   <TableCell>Take Profit</TableCell>
                   <TableCell>Stop Loss</TableCell>
                   <TableCell>Position</TableCell>
-                  <TableCell>Max Profit Exit</TableCell>
+                  <TableCell>Max Profit %</TableCell>
                   <TableCell>Profit/Loss</TableCell>
                   <TableCell>Status</TableCell>
                   <TableCell>Opened At</TableCell>
@@ -148,7 +165,8 @@ const SignalsTable = ({ selectedSetup, setAllSignals }) => {
                     </TableCell>
                     <TableCell>{signal.signal}</TableCell>
                     <TableCell>
-                      {typeof signal?.max_profit_before_exit === 'number' ? signal.max_profit_before_exit.toFixed(2) : 'N/A'}
+                     {handleMaxProfitPercentage(signal).toFixed(2)} %
+                     {/* {signal?.max_profit_before_exit} */}
                     </TableCell>
                     <TableCell>
                       {typeof signal?.profit_loss === 'number' ? (

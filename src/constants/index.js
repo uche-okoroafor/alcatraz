@@ -9,3 +9,5 @@ export const STRATEGIES = [
     { label:  'RobBook VWap' , value: 'RobBookVWap' },
     { label: 'VWap RobBook Short'   , value: 'VWapRobBookShort' },
 ];
+
+export const TIMEFRAMES = ['0.01m','0.1m', '0.2m', '0.3m', '0.4m', '0.5m', '1m', '2m', '3m', '4m', '5m', '15m', '30m', '1h', '4h', '1d'];

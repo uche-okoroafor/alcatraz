@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import scannerApi from '../api/scannerApi';
 import userApi from '../api/userApi'; // Import userApi for validation
+import { TIMEFRAMES } from '../constants';
 
 // Sample data for dropdowns
 const SCANNER_TYPE = [
@@ -12,6 +13,7 @@ const SCANNER_TYPE = [
     { label: 'Market Top Losers', value: 'MarketTopLosers' },
     { label: 'Market Highest Volume', value: 'MarketHighestVolume' },
     { label:  'Pre Market Gainer' , value: 'PreMarketTopGainer' },
+    {label: 'Gainers With Volume' , value: 'GainersWithVolume' },
 ];
 
 // Sample data for dropdowns
@@ -26,7 +28,6 @@ const STRATEGIES = [
     { label:  'RobBook VWap' , value: 'RobBookVWap' },
     { label: 'VWap RobBook Short'   , value: 'VWapRobBookShort' },
 ];
-const TIMEFRAMES = ['0.5m','1m', '2m', '3m', '4m', '5m', '15m', '30m', '1h', '4h', '1d'];
 
 const AddScannerDialog = ({ onClose, open, initialSetup, onUpdate, setFocusedSetup, setInitialSetup }) => {
     const [newScanner, setNewScanner] = useState({

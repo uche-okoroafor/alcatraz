@@ -109,8 +109,12 @@ const StrategySetupCards = (props) => {
         if (filterCriteria.strategyType && setup.strategy_type !== filterCriteria.strategyType) {
             return false;
         }
-        if (filterCriteria.symbol && setup.symbol !== filterCriteria.symbol) {
-            return false;
+        if (filterCriteria.symbol) {
+            // Check if any symbol in the setup's symbols array matches the filter
+            const setupSymbols = setup.symbols || (setup.symbol ? [setup.symbol] : []);
+            if (!setupSymbols.includes(filterCriteria.symbol)) {
+                return false;
+            }
         }
         if (filterCriteria.strategyName && !setup.name.toLowerCase().includes(filterCriteria.strategyName.toLowerCase())) {
             return false;
@@ -141,7 +145,7 @@ const StrategySetupCards = (props) => {
                                 <div className='d-flex justify-content-between'>
                                     <div >
                                         <Typography><strong>Strategy:</strong> {setup.strategy_type}</Typography>
-                                        <Typography><strong>Symbol:</strong> {setup.symbol}</Typography>
+                                        <Typography><strong>Symbols:</strong> {setup.symbols ? setup.symbols.join(', ') : setup.symbol}</Typography>
                                         <Typography><strong>Time Interval:</strong> {setup.time_interval}</Typography>
                                         {/* <Typography><strong>Last Active:</strong> {' '} 
                                         {moment(setup?.last_active).format('MMMM Do YYYY, h:mm:ss A')}</Typography> */}

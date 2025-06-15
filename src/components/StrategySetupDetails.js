@@ -30,17 +30,16 @@ const SelectedSetupDetails = ({ selectedSetup, onUpdate, runningStrategy, active
             fetchData();
             setFocusedSetup(selectedSetup);
         }
-    }, [previousSelectedSetup?._id, selectedSetup]);
-
-    useEffect(() => {
+    }, [previousSelectedSetup?._id, selectedSetup]);    useEffect(() => {
         async function fetchPriceData() {
             const interval = selectedSetup?.time_interval.replace('m', 'min');
-            // const symbol = selectedSetup?.symbol;
-            // const { data } = await marketPriceApi.fetchMarketPrice(symbol, interval);
+            // const symbols = selectedSetup?.symbols || (selectedSetup?.symbol ? [selectedSetup.symbol] : []);
+            // For now keeping the commented code, you might want to fetch data for each symbol or primary symbol
+            // const { data } = await marketPriceApi.fetchMarketPrice(symbols[0], interval);
             // setPriceData(data);
         }
 
-        if (selectedSetup?.symbol) {
+        if ((selectedSetup?.symbols && selectedSetup.symbols.length > 0) || selectedSetup?.symbol) {
             fetchPriceData();
         }
     }, [selectedSetup]);
@@ -97,9 +96,8 @@ const SelectedSetupDetails = ({ selectedSetup, onUpdate, runningStrategy, active
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                         <strong>Strategy:</strong> {focusedSetup?.strategy_type}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        <strong>Symbol</strong> {focusedSetup?.symbol}
+                    </Typography>                    <Typography variant="body2" color="text.secondary">
+                        <strong>Symbols</strong> {focusedSetup?.symbols ? focusedSetup.symbols.join(', ') : focusedSetup?.symbol}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                         <strong>Current Price</strong> {focusedSetup?.current_price}

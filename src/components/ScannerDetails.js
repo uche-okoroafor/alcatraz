@@ -46,7 +46,6 @@ const SelectedSetupDetails = ({ selectedSetup, onUpdate, runningScanner, activeR
     }, [selectedSetup]);
 
     const handleEditClick = () => {
-        console.log(focusedSetup, '******** focusedSetup handleEditClick ********')
         setInitialSetup(focusedSetup);
         setOpen(true);
     };

@@ -15,20 +15,24 @@ const STRATEGIES = [
     { label: 'Double 7', value: 'Double7' },
     { label: 'TrendLineSRSD', value: 'TrendLineSRSD' },
     { label: 'Stock Scanner Short', value: 'StockScannerShort' },
-    {label: 'Equal Risk Position Sizing', value: 'EqualRiskPositionSizing' },
-    {label: 'Rob Book VWap', value: 'RobBookVWap' },
-    {label: 'VWap RobBook Short ', value: 'VWapRobBookShort'},
-    {label:'RSI-VWAP-Over-Bought', value:'RSIVWAP'},
-    {label:'Highest Volume Day', value:'HighestVolumeDay'},
+    { label: 'Equal Risk Position Sizing', value: 'EqualRiskPositionSizing' },
+    { label: 'Rob Book VWap', value: 'RobBookVWap' },
+    { label: 'VWap RobBook Short ', value: 'VWapRobBookShort' },
+    { label: 'RSI-VWAP-Over-Bought', value: 'RSIVWAP' },
+    { label: 'RSI-VWAP-Over-Sold', value: 'BuyRSIVWAP' },
+    { label: 'Highest Volume Day', value: 'HighestVolumeDay' },
+    { label: 'Previous High Breakout', value: 'PreviousHighBreakout' },
+    { label: 'Momentum Pull back', value: 'MomentumPullback' },
+
 ];
-const TIMEFRAMES = ['0.1m','0.2m','0.3m','0.4m','0.5m','1m', '2m', '3m', '4m', '5m', '15m', '30m', '1h', '4h', '1d'];
+const TIMEFRAMES = ['0.01m','0.1m', '0.2m', '0.3m', '0.4m', '0.5m', '1m', '2m', '3m', '4m', '5m', '15m', '30m', '1h', '4h', '1d'];
 
 
 const AddStrategySetupDialog = ({ onClose, open, initialSetup, onUpdate, setFocusedSetup, setInitialSetup }) => {
     const [newSetup, setNewSetup] = useState({
         name: '',
         strategy_type: '',
-        symbol: '', // Renamed from symbol
+        symbols: [], // Changed from symbol to symbols (array)
         time_interval: '',
         dip_percentage: 0,
         is_deleted: false,
@@ -36,16 +40,14 @@ const AddStrategySetupDialog = ({ onClose, open, initialSetup, onUpdate, setFocu
         time_frame: '', // Added new field
         run_demo_trade: false, // Added new field
         run_live_trade: false, // Added new field
-        trade_amount: 0, // Added new field
+        trade_amount: 10, // Added new field
     });
 
-    const [updatedFields, setUpdatedFields] = useState({});
-
-    const defaultSetup = {
+    const [updatedFields, setUpdatedFields] = useState({}); const defaultSetup = {
         name: '',
         strategy_type: '',
-        symbol: '', // Renamed from symbol
-        time_interval: '',     
+        symbols: [], // Changed from symbol to symbols (array)
+        time_interval: '',
         dip_percentage: 0,
         is_deleted: false,
         is_active: true,
@@ -61,14 +63,14 @@ const AddStrategySetupDialog = ({ onClose, open, initialSetup, onUpdate, setFocu
     const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
     const [password, setPassword] = useState('');
     const [passwordError, setPasswordError] = useState('');
-    const [snackbarOpen, setSnackbarOpen] = useState(false);
-
-    useEffect(() => {
+    const [snackbarOpen, setSnackbarOpen] = useState(false); useEffect(() => {
         if (initialSetup) {
             setNewSetup({
                 name: initialSetup.name,
                 strategy_type: initialSetup.strategy_type,
-                symbol: initialSetup.symbol || '', // Renamed from symbol
+                symbols: initialSetup.symbols || initialSetup.symbol ?
+                    (Array.isArray(initialSetup.symbols) ? initialSetup.symbols :
+                        initialSetup.symbol ? [initialSetup.symbol] : []) : [], // Convert from symbol to symbols array
                 time_interval: initialSetup.time_interval,
                 dip_percentage: initialSetup.dip_percentage,
                 is_deleted: initialSetup.is_deleted,
@@ -79,11 +81,9 @@ const AddStrategySetupDialog = ({ onClose, open, initialSetup, onUpdate, setFocu
                 trade_amount: initialSetup.trade_amount || 0, // Added new field
             });
         }
-    }, [initialSetup]);
-
-    const handleAddSetup = async () => {
-        if ((!newSetup.name || !newSetup.strategy_type || !newSetup.symbol || !newSetup.time_interval) && !isScannerSelected) {
-            alert(`Field ${!newSetup.name ? 'Name' : !newSetup.strategy_type ? 'Strategy' : !newSetup.symbol ? 'Symbol' : 'Time Interval'} is required`);
+    }, [initialSetup]); const handleAddSetup = async () => {
+        if ((!newSetup.name || !newSetup.strategy_type || !newSetup.symbols || newSetup.symbols.length === 0 || !newSetup.time_interval) && !isScannerSelected) {
+            alert(`Field ${!newSetup.name ? 'Name' : !newSetup.strategy_type ? 'Strategy' : !newSetup.symbols || newSetup.symbols.length === 0 ? 'Symbols' : 'Time Interval'} is required`);
             return;
         }
 
@@ -228,14 +228,20 @@ const AddStrategySetupDialog = ({ onClose, open, initialSetup, onUpdate, setFocu
                                     <MenuItem key={strategy.value} value={strategy.value}>{strategy.label}</MenuItem>
                                 ))}
                             </TextField>
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
+                        </Grid>                        <Grid item xs={12} sm={6}>
                             <TextField
                                 fullWidth
-                                label="Symbol" // Renamed from Target Asset
-                                name="symbol" // Updated name
-                                value={newSetup.symbol} // Updated value
-                                onChange={(e) => handleChange(e)} // Updated handler
+                                label="Symbols" // Updated from Symbol to Symbols
+                                name="symbols" // Updated from symbol to symbols
+                                value={Array.isArray(newSetup.symbols) ? newSetup.symbols.join(', ') : ''} // Join array with commas
+                                onChange={(e) => {
+                                    // Split the input by commas and trim whitespace
+                                    const symbolsArray = e.target.value
+                                        .split(',')
+                                        .map(sym => sym.trim())
+                                        .filter(sym => sym !== '');
+                                    handleChange({ target: { name: 'symbols', value: symbolsArray } });
+                                }}
                                 InputLabelProps={{ style: { color: 'white' } }}
                                 InputProps={{
                                     style: { color: 'white' },
@@ -243,7 +249,7 @@ const AddStrategySetupDialog = ({ onClose, open, initialSetup, onUpdate, setFocu
                                         notchedOutline: 'white-border',
                                     },
                                 }}
-                                placeholder="Enter symbol" // Updated placeholder
+                                placeholder="Enter symbols (comma separated)" // Updated placeholder
                                 sx={{
                                     '& .MuiOutlinedInput-root': {
                                         '& fieldset': {
@@ -333,40 +339,6 @@ const AddStrategySetupDialog = ({ onClose, open, initialSetup, onUpdate, setFocu
                                     <MenuItem key={timeframe} value={timeframe}>{timeframe}</MenuItem>
                                 ))}
                             </TextField>
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
-                            <TextField
-                                fullWidth
-                                label="Dip Percentage"
-                                type="number"
-                                name="dip_percentage"
-                                value={newSetup.dip_percentage}
-                                onChange={(e) => handleChange(e, parseFloat(e.target.value))}
-                                InputLabelProps={{ style: { color: 'white' } }}
-                                InputProps={{
-                                    style: { color: 'white' },
-                                    classes: {
-                                        notchedOutline: 'white-border',
-                                    },
-                                }}
-                                placeholder="Enter dip percentage"
-                                sx={{
-                                    '& .MuiOutlinedInput-root': {
-                                        '& fieldset': {
-                                            borderColor: 'white',
-                                        },
-                                        '&:hover fieldset': {
-                                            borderColor: 'white',
-                                        },
-                                        '&.Mui-focused fieldset': {
-                                            borderColor: 'white',
-                                        },
-                                    },
-                                    '& .MuiInputBase-input::placeholder': {
-                                        color: 'white',
-                                    },
-                                }}
-                            />
                         </Grid>
                         <Grid item xs={12} sm={6}>
                             <TextField
