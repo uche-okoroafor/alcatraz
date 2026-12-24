@@ -38,7 +38,7 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
     "build": "react-scripts build",
-    "test": "react-scripts test",
+    "test": "react-scripts test --env=./config/jest-environment-jsdom.js",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -60,6 +60,13 @@
     ]
   },
   "devDependencies": {
-    "gh-pages": "^6.2.0"
+    "gh-pages": "^6.2.0",
+    "jsdom": "^27.4.0"
+  },
+  "overrides": {
+    "jest-environment-jsdom": {
+      "jsdom": "$jsdom"
+    },
+    "parse5": "^8.1.1"
   }
 }
